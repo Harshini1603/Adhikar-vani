@@ -2,62 +2,160 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Adhikar Vani</title>
-  <meta name="description" content="Adhikar Vani: a voice-first helper that tells people, in Telugu, Hindi or English, which government welfare schemes they may be eligible for.">
-  <meta name="theme-color" content="#1f3a68">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
+  <meta name="description" content="Adhikar Vani: speak in Telugu, Hindi or English and find the government welfare schemes you may be eligible for, the documents to bring, and where to go.">
+  <meta name="theme-color" content="#14205c">
+  <meta property="og:title" content="Adhikar Vani: the voice of your rights">
+  <meta property="og:description" content="A voice-first welfare scheme helper for Bharat. Telugu, Hindi and English.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-  <header class="top">
-    <div class="brand">
-      <span class="logo" aria-hidden="true">🎙️</span>
-      <div>
-        <h1>Adhikar Vani <span class="native">అధికార్ వాణి · अधिकार वाणी</span></h1>
-        <p class="tagline">The voice of your rights · మీ హక్కుల గొంతు · आपके अधिकारों की आवाज़</p>
-      </div>
+<body data-view="landing">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Adhikar Vani home">
+      <img src="assets/logo.svg" alt="" width="40" height="40">
+      <span class="brand-text">
+        <strong>Adhikar Vani</strong>
+        <span class="brand-native">అధికార్ వాణి · अधिकार वाणी</span>
+      </span>
+    </a>
+    <div class="topbar-right">
+      <span id="lang-chip" class="lang-chip" hidden></span>
+      <button id="home-btn" class="ghost-btn" type="button" hidden><span data-i18n="home">Home</span></button>
     </div>
-    <span id="lang-chip" class="chip" hidden></span>
   </header>
 
-  <main>
-    <div id="banner" class="banner" role="status" hidden></div>
+  <!-- ============================== LANDING ============================== -->
+  <main id="landing" class="landing">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span> Voice-first · Built for Bharat</p>
+        <h1>Your rights, in <em>your voice.</em></h1>
+        <p class="hero-sub">Speak in Telugu, Hindi or English. Answer six simple questions. Learn which government schemes you may be eligible for, which documents to bring, and where to go, so you only make one trip.</p>
 
-    <section id="start" class="start">
-      <p class="lead">Speak in Telugu, Hindi or English. Answer six simple questions. Find out which government schemes you may be eligible for, and which documents to bring.</p>
-      <button id="start-btn" class="start-btn" type="button">
-        <span class="big-mic" aria-hidden="true">🎙️</span>
-        <span>Tap to start · ప్రారంభించండి · शुरू करें</span>
-      </button>
-      <p class="hint">Works best in Google Chrome. Allow microphone access when asked.</p>
-      <ul class="features">
-        <li><strong>Scheme check</strong>: central + Telangana + Andhra Pradesh schemes</li>
-        <li><strong>Life certificate</strong>: how to prove you are alive, from home</li>
-        <li><strong>Report a death</strong>: so pensions stop correctly</li>
-      </ul>
+        <div class="lang-tiles" role="group" aria-label="Choose your language">
+          <button class="lang-tile" data-lang="te" type="button">
+            <span class="lt-script">తెలుగు</span><span class="lt-cta">మాట్లాడండి →</span>
+          </button>
+          <button class="lang-tile" data-lang="hi" type="button">
+            <span class="lt-script">हिंदी</span><span class="lt-cta">बोलिए →</span>
+          </button>
+          <button class="lang-tile" data-lang="en" type="button">
+            <span class="lt-script">English</span><span class="lt-cta">Speak →</span>
+          </button>
+        </div>
+        <button id="start-voice" class="start-voice" type="button">
+          <span class="sv-mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg></span>
+          <span>Or just tap and say your language</span>
+        </button>
+        <p class="fine">Works best in Google Chrome. Allow the microphone when asked.</p>
+      </div>
+
+      <div class="hero-demo" aria-hidden="true">
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="pd-bubble bot">నమస్కారం, నేను అధికార్ వాణి. మీ వయస్సు ఎంత?</div>
+          <div class="pd-bubble user">డెబ్బై రెండు</div>
+          <div class="pd-bubble bot">నేను విన్నది: 72 సంవత్సరాలు. సరైనదేనా?</div>
+          <div class="pd-bubble user">అవును</div>
+          <div class="pd-card"><span class="tick">✓</span><div><b>Aasara pension</b><small>Monthly pension · Telangana</small></div></div>
+          <div class="pd-card"><span class="tick">✓</span><div><b>Ayushman Vay Vandana</b><small>₹5 lakh health cover · Central</small></div></div>
+          <div class="pd-mic"><span></span></div>
+        </div>
+      </div>
     </section>
 
-    <section id="convo" class="convo" hidden>
-      <div id="log" class="log" aria-live="polite"></div>
+    <section class="stats" aria-label="Why this matters">
+      <div class="stat"><b>6 crore</b><span>seniors aged 70+ are eligible for free ₹5 lakh health cover…</span></div>
+      <div class="stat"><b>&lt; 1 crore</b><span>…but fewer than 1 crore had enrolled by early 2026.</span></div>
+      <div class="stat"><b>₹600 crore</b><span>a year saved by Karnataka after removing 5 lakh dead pensioners.</span></div>
     </section>
+
+    <section class="how">
+      <h2>One conversation. Everything you are owed.</h2>
+      <ol class="steps">
+        <li><span class="step-n">1</span><b>Speak your language</b><p>Telugu, Hindi or English, or a mix. No reading or typing needed.</p></li>
+        <li><span class="step-n">2</span><b>Verify with Aadhaar</b><p>Consent first. OTP by voice. Your answers are never stored.</p></li>
+        <li><span class="step-n">3</span><b>Six simple questions</b><p>Each answer is read back, so a misheard word is caught.</p></li>
+        <li><span class="step-n">4</span><b>Schemes + one-trip checklist</b><p>Central and state schemes, the documents to bring, and the nearest centre.</p></li>
+      </ol>
+    </section>
+
+    <section class="features">
+      <article><span class="f-ico">🧾</span><h3>Scheme check</h3><p>Central schemes plus Telangana, Andhra Pradesh, Bihar and Karnataka, all from one editable data file.</p></article>
+      <article><span class="f-ico">📝</span><h3>Apply guide</h3><p>Checks each document by voice, says where to get missing ones, and gives a reference number.</p></article>
+      <article><span class="f-ico">📍</span><h3>Status tracking</h3><p>"What happened to my pension?" It reads back your application status.</p></article>
+      <article><span class="f-ico">🙂</span><h3>Life certificate</h3><p>Yearly proof of life from home, with face-scan guidance or a postman visit.</p></article>
+      <article><span class="f-ico">🕯️</span><h3>Report a death</h3><p>One call stops the pension correctly and points the spouse to family pension.</p></article>
+      <article><span class="f-ico">🔒</span><h3>Private by design</h3><p>Consent first. Aadhaar is never stored. Every result says "you <em>may</em> be eligible".</p></article>
+    </section>
+
+    <footer class="site-footer">
+      <p><strong>Adhikar Vani</strong> · Team Falcons (Allenki Harshini, Saimanikanta, Shruthi) · Build for Bharat 2026</p>
+      <p class="fine">Prototype. Aadhaar, OTP and submissions are simulated. Scheme data is a sample to be verified with each department.</p>
+    </footer>
   </main>
 
-  <footer class="dock" id="dock">
-    <div id="options" class="options"></div>
-    <div class="controls">
-      <button id="mic" class="mic" type="button" aria-label="Tap the mic to answer">🎙️</button>
-      <p id="status" class="status" data-kind="idle"></p>
+  <!-- ============================== VOICE APP ============================== -->
+  <main id="app" class="app" hidden>
+    <div class="app-inner">
+      <div class="progress" id="progress" hidden>
+        <div class="progress-label" id="progress-label"></div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <section class="assistant" aria-live="polite">
+        <div class="orb" id="orb" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="say" id="say"></p>
+        <p class="say-sub" id="say-sub"></p>
+      </section>
+
+      <p class="heard" id="heard" hidden><span class="heard-label" data-i18n="youSaid">You said</span> <span id="heard-text"></span></p>
+
+      <div class="options" id="options"></div>
+
+      <section class="panel" id="panel"></section>
+
+      <details class="history" id="history-wrap">
+        <summary>Conversation</summary>
+        <ol id="history"></ol>
+      </details>
+
+      <p class="disclaimer" id="disclaimer"></p>
     </div>
-    <form id="type-form" class="type-form" autocomplete="off">
-      <input id="type-input" type="text" placeholder="Or type here" aria-label="Type your answer">
+  </main>
+
+  <footer class="dock" id="dock" hidden>
+    <div id="banner" class="banner" role="status" hidden></div>
+    <form id="type-form" class="type-form" autocomplete="off" hidden>
+      <input id="type-input" type="text" aria-label="Type your answer">
       <button id="type-send" type="submit">Send</button>
     </form>
-    <p id="disclaimer" class="disclaimer">Guidance only. Scheme rules change; confirm with the department before applying.</p>
+    <div class="dock-row">
+      <button id="repeat-btn" class="dock-btn" type="button"><span aria-hidden="true">↺</span><span data-i18n="repeat">Repeat</span></button>
+      <div class="mic-wrap">
+        <button id="mic" class="mic" type="button" aria-label="Tap the mic to speak">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+        </button>
+        <span class="mic-status" id="status"></span>
+      </div>
+      <button id="human-btn" class="dock-btn" type="button"><span aria-hidden="true">☎</span><span data-i18n="human">Talk to a human</span></button>
+    </div>
+    <button id="kbd-btn" class="kbd-btn" type="button">⌨ <span data-i18n="keyboard">Type instead</span></button>
   </footer>
+
+  <dialog id="help-dialog" class="help-dialog">
+    <h2 data-i18n="helpTitle">Talk to a human</h2>
+    <p data-i18n="helpLine1">Visit your nearest help centre:</p>
+    <p class="help-centre" id="help-centre"></p>
+    <p data-i18n="helpLine2">Health cover helpline (Ayushman Bharat): 14555</p>
+    <p class="fine" data-i18n="helpLine3">In the full version, a trained helper calls you back in your language.</p>
+    <form method="dialog"><button class="primary-btn" data-i18n="close">Close</button></form>
+  </dialog>
 
   <script type="module" src="js/app.js"></script>
 </body>
