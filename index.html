@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adhikar Vani</title>
+  <meta name="description" content="Adhikar Vani: a voice-first helper that tells people, in Telugu, Hindi or English, which government welfare schemes they may be eligible for.">
+  <meta name="theme-color" content="#1f3a68">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🎙️</span>
+      <div>
+        <h1>Adhikar Vani <span class="native">అధికార్ వాణి · अधिकार वाणी</span></h1>
+        <p class="tagline">The voice of your rights · మీ హక్కుల గొంతు · आपके अधिकारों की आवाज़</p>
+      </div>
+    </div>
+    <span id="lang-chip" class="chip" hidden></span>
+  </header>
+
+  <main>
+    <div id="banner" class="banner" role="status" hidden></div>
+
+    <section id="start" class="start">
+      <p class="lead">Speak in Telugu, Hindi or English. Answer six simple questions. Find out which government schemes you may be eligible for, and which documents to bring.</p>
+      <button id="start-btn" class="start-btn" type="button">
+        <span class="big-mic" aria-hidden="true">🎙️</span>
+        <span>Tap to start · ప్రారంభించండి · शुरू करें</span>
+      </button>
+      <p class="hint">Works best in Google Chrome. Allow microphone access when asked.</p>
+      <ul class="features">
+        <li><strong>Scheme check</strong>: central + Telangana + Andhra Pradesh schemes</li>
+        <li><strong>Life certificate</strong>: how to prove you are alive, from home</li>
+        <li><strong>Report a death</strong>: so pensions stop correctly</li>
+      </ul>
+    </section>
+
+    <section id="convo" class="convo" hidden>
+      <div id="log" class="log" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="dock" id="dock">
+    <div id="options" class="options"></div>
+    <div class="controls">
+      <button id="mic" class="mic" type="button" aria-label="Tap the mic to answer">🎙️</button>
+      <p id="status" class="status" data-kind="idle"></p>
+    </div>
+    <form id="type-form" class="type-form" autocomplete="off">
+      <input id="type-input" type="text" placeholder="Or type here" aria-label="Type your answer">
+      <button id="type-send" type="submit">Send</button>
+    </form>
+    <p id="disclaimer" class="disclaimer">Guidance only. Scheme rules change; confirm with the department before applying.</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
