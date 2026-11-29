@@ -69,6 +69,16 @@ Use **Google Chrome** (desktop or Android) and allow the microphone. Chrome on A
 
 **Deploy (free):** Repo → Settings → Pages → *Deploy from a branch* → `main` / `(root)`.
 
+### Run with Docker
+
+```bash
+docker compose up --build
+```
+
+Then open **http://localhost:8080**. The image is plain `nginx:1.27-alpine` serving the static files.
+
+**No environment variables, API keys or secrets are needed**, so there is no `.env` file to create.
+
 ## Architecture
 
 ```
