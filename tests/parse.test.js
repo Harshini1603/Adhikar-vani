@@ -77,3 +77,39 @@ test("commands and off-topic questions", () => {
   assert.ok(P.isQuestion("how do I get a ration card"));
   assert.ok(!P.isQuestion("72"));
 });
+
+test("fractions before a multiplier: and a half / point five", () => {
+  assert.equal(P.parseNumber("one and a half lakh"), 150000);
+  assert.equal(P.parseNumber("one point five lakh"), 150000);
+  assert.equal(P.parseNumber("two and a half thousand"), 2500);
+  assert.equal(P.parseNumber("1.5 lakh"), 150000);
+});
+
+test("filler 'and' between number words", () => {
+  assert.equal(P.parseNumber("hundred and five"), 105);
+  assert.equal(P.parseNumber("one hundred and twenty"), 120);
+  assert.equal(P.parseNumber("one hundred and twenty five"), 125);
+});
+
+test("monthly income is converted to yearly", () => {
+  assert.equal(P.parseIncome("5000 per month"), 60000);
+  assert.equal(P.parseIncome("5000 a month"), 60000);
+  assert.equal(P.parseIncome("monthly 5000"), 60000);
+  assert.equal(P.parseIncome("हर महीने 5000"), 60000);
+  assert.equal(P.parseIncome("నెలకు 5000"), 60000);
+  assert.equal(P.parseIncome("ప్రతి నెల 5000"), 60000);
+  assert.equal(P.parseIncome("60000"), 60000, "yearly stays as is");
+});
+
+test("'no problem' / 'no issue' mean yes", () => {
+  assert.equal(P.parseYesNo("no problem"), true);
+  assert.equal(P.parseYesNo("no issue"), true);
+  assert.equal(P.parseYesNo("no"), false);
+});
+
+test("Hindi 'गया' (went) does not mean Bihar", () => {
+  assert.equal(P.parseState("मैं बाज़ार गया"), null);
+  assert.equal(P.parseState("gaya").state, "BR");
+  assert.equal(P.parseState("बिहार").state, "BR");
+  assert.equal(P.parseState("पटना").state, "BR");
+});

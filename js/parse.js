@@ -51,9 +51,13 @@ const YES = [
 ];
 
 /** @returns {true|false|null} */
+// Phrases that contain a "no" word but mean yes / agreement.
+const YES_PHRASES = ["no problem", "no issue", "no issues", "not a problem", "koi baat nahi", "कोई बात नहीं", "కోయీ బాత్ నహీ"];
+
 export function parseYesNo(text) {
   const s = normalize(text);
   if (!s) return null;
+  if (matchesAny(s, YES_PHRASES)) return true;
   if (matchesAny(s, NO)) return false;
   if (matchesAny(s, YES)) return true;
   return null;
@@ -99,12 +103,24 @@ export function parseNumber(text) {
   let s = normalize(text);
   if (!s) return null;
   s = s.replace(/ఒకటిన్నర/g, "1.5").replace(/రెండున్నర/g, "2.5");
+  s = s.replace(/\band a half\b/g, "half"); // "one and a half lakh" -> "one half lakh"
   const ws = s.split(" ");
   let total = 0;
   let current = null;
   let seen = false;
   for (let i = 0; i < ws.length; i++) {
     const w = ws[i];
+    // Filler "and" between number words: "hundred and five".
+    if (w === "and" && seen) continue;
+    // "one point five lakh": a spoken decimal digit after a number.
+    if (w === "point" && current != null && ws[i + 1] != null) {
+      const d = /^\d$/.test(ws[i + 1]) ? Number(ws[i + 1]) : lookup(UNITS, ws[i + 1]);
+      if (d != null && d < 10) {
+        current += d / 10;
+        i++;
+        continue;
+      }
+    }
     let v = null;
     const m = w.match(/^(\d+(?:\.\d+)?)(k|l)?$/) || w.match(/^(\d+(?:\.\d+)?)/);
     if (m) v = parseFloat(m[1]) * (m[2] === "k" ? 1000 : m[2] === "l" ? 100000 : 1);
@@ -123,7 +139,10 @@ export function parseNumber(text) {
       }
     }
     if (v != null) {
-      if (current != null && total === 0 && !(current >= 20 && current % 10 === 0 && v < 10)) break; // two separate numbers
+      // Keep adding while the new word is a smaller place value ("hundred" + "twenty",
+      // "seventy" + "two", "one" + "half"); otherwise it is a second, separate number.
+      const continues = v < 1 || (current % 100 === 0 && current >= 100 && v < 100) || (current >= 20 && current % 10 === 0 && v < 10);
+      if (current != null && total === 0 && !continues) break;
       current = (current ?? 0) + v;
       seen = true;
       continue;
@@ -150,11 +169,15 @@ export function parseAge(text) {
   return n != null && n >= 1 && n <= 120 ? Math.round(n) : null;
 }
 
+const MONTHLY_WORDS = ["per month", "a month", "monthly", "every month", "each month", "per mahina", "mahine", "हर महीने", "महीने", "महीना", "प्रति माह", "मासिक", "నెలకు", "ప్రతి నెల", "నెలవారీ", "nelaku"];
+
 /** Yearly family income in rupees ("no income" -> 0), or null. */
 export function parseIncome(text) {
   if (matchesAny(text, ["no income", "nothing", "zero", "ఏమీ లేదు", "ఆదాయం లేదు", "ఇన్‌కమ్ లేదు", "నో ఇన్‌కమ్", "कुछ नहीं", "इनकम नहीं", "नो इनकम", "income ledu", "income nahi", "कोई आय नहीं", "आय नहीं"])) return 0;
-  const n = parseNumber(text);
+  let n = parseNumber(text);
   if (n == null) return null;
+  // The question asks for yearly income; a monthly amount is converted.
+  if (matchesAny(text, MONTHLY_WORDS)) n *= 12;
   // Below 1,000 a year is not a realistic yearly income: the unit was probably lost.
   if (n > 0 && n < 1000) return null;
   return Math.round(n);
@@ -288,7 +311,7 @@ export const STATE_PLACES = {
   AP: ["andhra", "andhra pradesh", "ap", "amaravati", "vizag", "visakhapatnam", "vijayawada", "guntur", "nellore", "tirupati", "kurnool", "kakinada", "rajahmundry", "anantapur", "kadapa", "ongole", "eluru",
     "ఆంధ్ర", "అమరావతి", "విశాఖ", "విజయవాడ", "గుంటూరు", "నెల్లూరు", "తిరుపతి", "కర్నూలు", "కాకినాడ", "రాజమండ్రి", "అనంతపురం", "కడప", "ఒంగోలు", "ఏలూరు",
     "आंध्र", "आन्ध्र", "विजयवाड़ा", "विशाखापत्तनम"],
-  BR: ["bihar", "patna", "gaya", "muzaffarpur", "bhagalpur", "darbhanga", "purnia", "begusarai", "బీహార్", "బిహార్", "పాట్నా", "बिहार", "पटना", "गया", "मुजफ्फरपुर", "मुज़फ़्फ़रपुर", "भागलपुर", "दरभंगा", "पूर्णिया"],
+  BR: ["bihar", "patna", "gaya", "muzaffarpur", "bhagalpur", "darbhanga", "purnia", "begusarai", "బీహార్", "బిహార్", "పాట్నా", "बिहार", "पटना", "मुजफ्फरपुर", "मुज़फ़्फ़रपुर", "भागलपुर", "दरभंगा", "पूर्णिया"],
   KA: ["karnataka", "bengaluru", "bangalore", "mysuru", "mysore", "hubli", "mangaluru", "mangalore", "belagavi", "belgaum", "kalaburagi", "ballari", "bellary", "raichur",
     "కర్ణాటక", "బెంగళూరు", "మైసూరు", "బళ్లారి", "రాయచూరు", "कर्नाटक", "बेंगलुरु", "बैंगलोर", "मैसूर"],
   OTHER: ["other", "another", "tamil", "kerala", "maharashtra", "mumbai", "uttar", "rajasthan", "gujarat", "odisha", "bengal", "kolkata", "punjab", "haryana", "delhi", "madhya", "jharkhand", "chhattisgarh", "assam", "chennai",
