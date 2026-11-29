@@ -49,9 +49,9 @@ export const STRINGS = {
   close: { en: "Close", te: "మూసివేయండి", hi: "बंद करें" },
   sample: { en: "Sample data, please verify", te: "నమూనా సమాచారం, దయచేసి నిర్ధారించుకోండి", hi: "नमूना जानकारी, कृपया पुष्टि करें" },
   disclaimer: {
-    en: "Guidance only. Scheme rules change; confirm at the office before applying. Prototype: Aadhaar, OTP and submissions are simulated. Nothing you say is stored.",
-    te: "ఇది మార్గదర్శనం మాత్రమే. నియమాలు మారుతుంటాయి; దరఖాస్తుకు ముందు కార్యాలయంలో నిర్ధారించుకోండి. ప్రోటోటైప్: ఆధార్, OTP, దరఖాస్తులు నమూనా మాత్రమే. మీరు చెప్పింది ఏదీ దాచబడదు.",
-    hi: "यह सिर्फ़ मार्गदर्शन है। नियम बदलते हैं; आवेदन से पहले दफ़्तर में पक्का करें। प्रोटोटाइप: आधार, OTP और आवेदन नमूना हैं। आपकी कोई बात सेव नहीं होती।",
+    en: "Guidance only. Scheme rules change; confirm at the office before applying. Prototype: Aadhaar, OTP and submissions are simulated. The app does not store what you say; your browser's speech service processes your voice.",
+    te: "ఇది మార్గదర్శనం మాత్రమే. నియమాలు మారుతుంటాయి; దరఖాస్తుకు ముందు కార్యాలయంలో నిర్ధారించుకోండి. ప్రోటోటైప్: ఆధార్, OTP, దరఖాస్తులు నమూనా మాత్రమే. మీరు చెప్పింది యాప్ దాచదు; మీ గొంతును బ్రౌజర్ స్పీచ్ సేవ ప్రాసెస్ చేస్తుంది.",
+    hi: "यह सिर्फ़ मार्गदर्शन है। नियम बदलते हैं; आवेदन से पहले दफ़्तर में पक्का करें। प्रोटोटाइप: आधार, OTP और आवेदन नमूना हैं। ऐप आपकी बात सेव नहीं करता; आपकी आवाज़ ब्राउज़र की स्पीच सेवा प्रोसेस करती है।",
   },
   noRecognition: {
     en: "This browser cannot listen. Please open Adhikar Vani in Google Chrome. You can still tap or type.",
@@ -108,9 +108,9 @@ export const STRINGS = {
 
   // consent + aadhaar (mock)
   consent: {
-    en: "First, I will check your Aadhaar with an OTP. This is only to get your basic details. Nothing is stored. Shall we continue?",
-    te: "ముందుగా, OTP తో మీ ఆధార్ తనిఖీ చేస్తాను. ఇది మీ ప్రాథమిక వివరాల కోసం మాత్రమే. ఏదీ దాచబడదు. కొనసాగించమంటారా?",
-    hi: "पहले, मैं OTP से आपका आधार जांचूंगी। यह सिर्फ़ आपकी बुनियादी जानकारी के लिए है। कुछ भी सेव नहीं होता। आगे बढ़ें?",
+    en: "First, I will check your Aadhaar with an OTP. This is only to get your basic details. The app does not store it. This demo does not need your real Aadhaar number. Shall we continue?",
+    te: "ముందుగా, OTP తో మీ ఆధార్ తనిఖీ చేస్తాను. ఇది మీ ప్రాథమిక వివరాల కోసం మాత్రమే. యాప్ దాన్ని దాచదు. ఈ డెమోకు మీ నిజమైన ఆధార్ నంబర్ అవసరం లేదు. కొనసాగించమంటారా?",
+    hi: "पहले, मैं OTP से आपका आधार जांचूंगी। यह सिर्फ़ आपकी बुनियादी जानकारी के लिए है। ऐप इसे सेव नहीं करता। इस डेमो के लिए आपका असली आधार नंबर ज़रूरी नहीं है। आगे बढ़ें?",
   },
   askAadhaar: {
     en: "Please say your 12-digit Aadhaar number, slowly.",

@@ -98,7 +98,7 @@ manifest.webmanifest  installable app (name, icons, standalone)
 tests/              node:test unit tests
 ```
 
-**Why no LLM in the loop (yet)?** Every answer is a few words from a known set, so a fast, deterministic parser understands it offline, at no cost, with no personal data leaving the phone, and it can run on any static host. The parser is one function per question, so an LLM fallback for free-form answers can be added behind the same interface later.
+**Why no LLM in the loop (yet)?** Every answer is a few words from a known set, so a fast, deterministic parser understands the transcribed text on the phone, at no cost, and it can run on any static host. Note that speech itself is transcribed by the browser's speech service (Chrome sends the audio, including any spoken Aadhaar digits, to Google's servers). The app itself stores nothing except the scheme ID, reference number and date of a demo application, in the browser's localStorage. The parser is one function per question, so an LLM fallback for free-form answers can be added behind the same interface later.
 
 ## Security and fraud prevention
 
@@ -110,8 +110,8 @@ Welfare systems attract fraud, so Adhikar Vani defends against the attacks that 
 | **Mass false reports from one phone** | At most 2 death reports per device in 24 hours; after that, it directs the person to the panchayat or pension office. |
 | **Someone else hearing your application details** | An OTP to the registered mobile is required before status is read out, unless Aadhaar was verified in this session. Three wrong OTPs end the attempt. |
 | **Middlemen and scam callers** | Every session starts with "This service is free. Never pay anyone, and never share your OTP for money." |
-| **Identity misuse** | Consent comes first. Identity uses Aadhaar OTP or face authentication through UIDAI-authorised channels (Jeevan Pramaan face RD for proof of life). Nothing is stored. |
-| **Data theft** | Answers stay in memory only. The app keeps no central database of personal data that could leak. |
+| **Identity misuse** | Consent comes first. Identity uses Aadhaar OTP or face authentication through UIDAI-authorised channels (Jeevan Pramaan face RD for proof of life). The app stores no identity data. |
+| **Data theft** | Answers stay in memory only. The app keeps no central database of personal data that could leak. (Voice is transcribed by the browser's speech service, which for Chrome means Google's servers.) |
 
 **Why we deliberately do *not* collect fingerprints:** under the Aadhaar Act and Regulations, only UIDAI-licensed agencies may capture biometrics and they must not store them, and the DPDP Act 2023 restricts such data further. Many elderly people and manual workers have worn fingerprints, so fingerprint checks would lock out exactly the people we serve. A stored fingerprint database would also be a high-value target that can never be "reset" after a leak. We use OTP, government face authentication and process safeguards instead.
 
@@ -120,7 +120,8 @@ In this prototype, OTPs are shown on screen (demo OTP `123456`), and the certifi
 ## Privacy and honest limits
 
 - **Aadhaar and OTP are simulated.** The spoken number is used only to pick a demo profile and is then discarded; only the last 4 digits are shown, masked. A real version would use UIDAI's consent-based OTP or face authentication through an authorised agency and would never store Aadhaar.
-- **Answers live in memory only** and vanish on reload. For the status demo, only the scheme ID, reference number and date are saved on the device.
+- **Answers live in memory only** and vanish on reload. For the status demo, only the scheme ID, reference number and date are saved on the device (localStorage).
+- **Voice is processed by the browser's speech service.** Chrome's speech recognition sends audio to Google's servers to transcribe it, including any spoken Aadhaar digits. The demo does not need a real Aadhaar number: any 12 digits work.
 - **Applications, doorstep requests and death reports are demo-only.** Nothing is sent to any government system.
 - **Scheme rules are simplified samples.** Each card links its source, and every rule must be verified with the department (and refreshed monthly) before real use. Amounts that change often are deliberately left out.
 
