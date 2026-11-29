@@ -256,7 +256,7 @@ export const STRINGS = {
   },
   docAsk: { en: "Do you have your {doc}?", te: "మీ దగ్గర {doc} ఉందా?", hi: "क्या आपके पास {doc} है?" },
   docsAllReady: { en: "Very good. You have every document.", te: "చాలా బాగుంది. మీ దగ్గర అన్ని పత్రాలూ ఉన్నాయి.", hi: "बहुत बढ़िया। आपके पास सारे कागज़ हैं।" },
-  docsMissing: { en: "You still need {n} documents.", te: "మీకు ఇంకా {n} పత్రాలు కావాలి.", hi: "आपको अभी {n} कागज़ चाहिए।" },
+  docsMissing: { en: "Documents still needed: {n}.", te: "మీకు ఇంకా {n} పత్రాలు కావాలి.", hi: "आपको अभी {n} कागज़ चाहिए।" },
   docWhere: { en: "{doc}: get it at {where}.", te: "{doc}: {where} లో పొందండి.", hi: "{doc}: {where} से लें।" },
   goCentre: {
     en: "Then go to {centre}, with all documents together. You need to go only once.",
