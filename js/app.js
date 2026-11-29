@@ -201,7 +201,7 @@ ui.homeBtn.addEventListener("click", () => {
  * Ask one thing and keep going until there is a usable answer.
  *  key/vars/enVars or text/enText  what to say
  *  prompt          custom prompt function (overrides key/text)
- *  options         tap answers [{label, value}], shown after two failed tries (or at once if reveal)
+ *  options         tap answers [{label, value}], shown after the first failed try or silence (or at once if reveal)
  *  parse(text)     -> value, or null if not understood
  *  confirmLabel(v) -> {text, en} to read back, or null to skip
  *  confirm         'always' | 'low' (only when the recogniser was unsure) | 'never'
@@ -248,9 +248,11 @@ async function ask({ key, vars, enVars, text, enText, prompt, options = [], pars
         setState("idle");
         continue;
       }
-      // Silence: one gentle prompt, then wait for the mic button.
+      // Silence: one gentle prompt (and show the tap answers, so nobody is stuck), then
+      // wait for the mic button.
       silences++;
       if (silences === 1) {
+        revealed = true;
         await say("silence");
       } else {
         autoListen = false;
@@ -280,7 +282,8 @@ async function ask({ key, vars, enVars, text, enText, prompt, options = [], pars
       if (lang !== "en" && fails === 1 && !r.typed) listenOverride = SPEECH_LANG.en;
       if (P.isQuestion(r.text)) await say("dontKnow");
       else await say("notCaught");
-      if (fails >= 2 && !revealed) {
+      // Show tap answers after the first misunderstanding, not the second.
+      if (!revealed && options.length) {
         revealed = true;
         await say("showOptions");
       }
@@ -453,8 +456,11 @@ function applyLanguage(l) {
   ui.sendBtn.textContent = t("send");
   ui.disclaimer.textContent = t("disclaimer");
   $("#history-wrap summary").textContent = { en: "Conversation", te: "సంభాషణ", hi: "बातचीत" }[l];
-  if (!canListen) showBanner(t("noRecognition"));
-  else if (canSpeak && l !== "en" && !hasVoice(SPEECH_LANG[l])) showBanner(t("noVoice"));
+  // Show every notice that applies (one must not hide the other).
+  const notices = [];
+  if (!canListen) notices.push(t("noRecognition"));
+  if (canSpeak && l !== "en" && !hasVoice(SPEECH_LANG[l])) notices.push(t("noVoice"));
+  if (notices.length) showBanner(notices.join(" "));
   setState("idle");
 }
 
