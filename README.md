@@ -62,7 +62,8 @@ It's a static site with no build step, no backend and no API keys.
 
 ```bash
 npm start          # http://localhost:8080   (or: python3 -m http.server 8080)
-npm test           # 67 unit tests: speech parsing, 50 code-mixed sentences, eligibility rules
+npm test           # 73 tests: speech parsing (incl. 50 code-mixed sentences), eligibility rules,
+                   # and one end-to-end browser flow (runs if Playwright is installed)
 ```
 
 Use **Google Chrome** (desktop or Android) and allow the microphone. Chrome on Android has the best Telugu voice. Add `?mute` to the URL to turn off speech output, for example for silent testing.
@@ -95,7 +96,7 @@ js/mock.js          demo Aadhaar profiles, demo OTP, sample centres by district
 js/app.js           the conversation: speak → listen → understand → read back → confirm → retry
 sw.js               service worker: saves the app and fonts on the phone so it works offline
 manifest.webmanifest  installable app (name, icons, standalone)
-tests/              node:test unit tests
+tests/              node:test unit tests + a Playwright end-to-end flow (tests/flow.test.js)
 ```
 
 **Why no LLM in the loop (yet)?** Every answer is a few words from a known set, so a fast, deterministic parser understands the transcribed text on the phone, at no cost, and it can run on any static host. Note that speech itself is transcribed by the browser's speech service (Chrome sends the audio, including any spoken Aadhaar digits, to Google's servers). The app itself stores nothing except the scheme ID, reference number and date of a demo application, in the browser's localStorage. The parser is one function per question, so an LLM fallback for free-form answers can be added behind the same interface later.
