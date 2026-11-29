@@ -33,6 +33,7 @@ Elderly, widowed, disabled and low-income people in villages and small towns mis
 | 📊 | **Status** | "What happened to my pension?" reads back Submitted → Under review → Approved. Pensioners are reminded of the yearly life certificate and offered face-scan guidance. |
 | 🙂 | **Life certificate** | Jeevan Pramaan face-scan steps, or a postman doorstep request if there is no smartphone. |
 | 🕯️ | **Report a death** | Condolences first. It explains why the pension must stop, lists the documents, records a reference number, and points a spouse to widow/family pension. |
+| 🛡️ | **Fraud safeguards** | OTP before reading status, verified death reports with a 7-day objection window, a per-phone report limit, and an anti-scam warning. See [Security](#security-and-fraud-prevention). |
 | ☎️ | **Talk to a human** | Always on screen. Shows the nearest centre and the 14555 health helpline. |
 
 ### Built for how Bharat actually speaks
@@ -85,6 +86,23 @@ tests/              node:test unit tests
 ```
 
 **Why no LLM in the loop (yet)?** Every answer is a few words from a known set, so a fast, deterministic parser understands it offline, at no cost, with no personal data leaving the phone, and it can run on any static host. The parser is one function per question, so an LLM fallback for free-form answers can be added behind the same interface later.
+
+## Security and fraud prevention
+
+Welfare systems attract fraud, so Adhikar Vani defends against the attacks that matter for a voice assistant:
+
+| Threat | What Adhikar Vani does |
+|---|---|
+| **False death report** (to stop a living person's pension) | The reporter must verify their own mobile with an OTP, so there are no anonymous reports. It asks for the death certificate registration number and reads it back. The pension is **not** stopped at once: the certificate is checked against the civil register, an SMS goes to the pensioner's registered mobile, and anyone can object within 7 days. Without a certificate the report stays on hold. |
+| **Mass false reports from one phone** | At most 2 death reports per device in 24 hours; after that, it directs the person to the panchayat or pension office. |
+| **Someone else hearing your application details** | An OTP to the registered mobile is required before status is read out, unless Aadhaar was verified in this session. Three wrong OTPs end the attempt. |
+| **Middlemen and scam callers** | Every session starts with "This service is free. Never pay anyone, and never share your OTP for money." |
+| **Identity misuse** | Consent comes first. Identity uses Aadhaar OTP or face authentication through UIDAI-authorised channels (Jeevan Pramaan face RD for proof of life). Nothing is stored. |
+| **Data theft** | Answers stay in memory only. The app keeps no central database of personal data that could leak. |
+
+**Why we deliberately do *not* collect fingerprints:** under the Aadhaar Act and Regulations, only UIDAI-licensed agencies may capture biometrics and they must not store them, and the DPDP Act 2023 restricts such data further. Many elderly people and manual workers have worn fingerprints, so fingerprint checks would lock out exactly the people we serve. A stored fingerprint database would also be a high-value target that can never be "reset" after a leak. We use OTP, government face authentication and process safeguards instead.
+
+In this prototype, OTPs are shown on screen (demo OTP `123456`), and the certificate check, SMS and objection window are simulated.
 
 ## Privacy and honest limits
 

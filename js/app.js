@@ -800,6 +800,41 @@ async function applyFlow(s) {
   return waitMenu(() => say("appRef", { ref: spokenRef(ref) }), "afterApply");
 }
 
+// ---------------------------------------------------------------- security helpers
+
+/** Demo OTP check (a real build sends the OTP by SMS). Three wrong tries end the flow. */
+async function verifyOtp(key = "secureOtp") {
+  addPanel(h("article", { class: "card otp-card" },
+    h("div", { class: "otp-label" }, `🔒 ${t("demoOtp")}`),
+    h("div", { class: "otp-code" }, DEMO_OTP)));
+  for (let tries = 0; tries < 3; tries++) {
+    const otp = await ask({ key: tries ? "otpWrong" : key, parse: P.parseOtp });
+    if (otp === DEMO_OTP) {
+      ui.panel.querySelector(".otp-card")?.remove();
+      await say("otpOk");
+      return true;
+    }
+  }
+  await say("otpLocked");
+  throw new GoTo(null);
+}
+
+// Limit death reports per device: at most 2 in 24 hours (stops mass false reports from one phone).
+const REPORTS_KEY = "adhikar-vani.deathReports";
+function recentReports() {
+  try {
+    const day = Date.now() - 24 * 60 * 60 * 1000;
+    return JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]").filter((at) => at > day);
+  } catch {
+    return [];
+  }
+}
+function recordReport() {
+  try {
+    localStorage.setItem(REPORTS_KEY, JSON.stringify([...recentReports(), Date.now()]));
+  } catch {}
+}
+
 // ---------------------------------------------------------------- status
 
 async function statusFlow() {
@@ -808,6 +843,11 @@ async function statusFlow() {
     setPanel();
     if (await askYesNo("statusNone")) throw new GoTo("schemes");
     throw new GoTo(null);
+  }
+  // Status is personal: verify the caller first, unless Aadhaar was verified in this session.
+  if (!person?.verified) {
+    setPanel();
+    await verifyOtp("secureOtp");
   }
   const app = apps[0];
   const s = db.schemes.find((x) => x.id === app.scheme);
@@ -870,6 +910,10 @@ async function deathFlow() {
   setPanel(h("article", { class: "card" },
     h("h3", {}, `🕯️ ${t("optDeath")}`),
     h("ul", { class: "checklist" }, ["deathCertDoc", "pensionIdDoc", "theirAadhaarDoc"].map((k) => h("li", {}, h("span", { class: "state-ico" }, "·"), t(k))))));
+  if (recentReports().length >= 2) {
+    await say("deathLimit");
+    return waitMenu();
+  }
   await say("deathIntro");
   await say("deathDocs");
   const free = (s) => (s && s.trim().length >= 2 ? s.trim() : null);
@@ -881,12 +925,44 @@ async function deathFlow() {
       await say("deathCancelled");
       continue;
     }
+    // Certificate number: read back so a misheard digit is caught.
+    const cert = await ask({
+      key: "deathCertAsk",
+      options: [{ label: t("no"), value: "none" }],
+      parse: (x) => {
+        const d = P.digitsFrom(x);
+        if (d.length >= 4) return x.replace(/[^\p{L}\p{N}/ -]/gu, "").trim();
+        return P.parseYesNo(x) === false ? "none" : null;
+      },
+      confirmLabel: (v) => {
+        if (v === "none") return null;
+        const spoken = v.replace(/\s+/g, "").split("").join(" ");
+        return { text: spoken, en: spoken };
+      },
+      confirm: "always",
+    });
+    // The person reporting must verify their own mobile: no anonymous reports.
+    await verifyOtp("reporterOtp");
+    recordReport();
+
     const ref = makeRef("DR");
+    const hasCert = cert !== "none";
+    const step = (cls, dot, key, extra) => h("li", { class: cls }, h("span", { class: "dot" }, dot), h("b", {}, t(key)), extra ? h("span", { class: "meta" }, extra) : null);
     const rc = refCard(ref, `${t("optDeath")} · ${name}`);
-    addPanel(rc);
+    const sg = h("article", { class: "card" },
+      h("h3", {}, `🛡️ ${t("sgTitle")}`),
+      h("ol", { class: "timeline" },
+        step("done", "✓", "sgReported", ref),
+        hasCert ? step("now", "…", "sgCert", cert) : step("now", "!", "sgCertWaiting"),
+        step("", "", "sgSms"),
+        step("", "", "sgObjection"),
+        step("", "", "sgStopped")));
+    addPanel(rc, sg);
     rc.scrollIntoView({ behavior: "smooth", block: "center" });
     const done = async () => {
       await say("deathDone", { ref: spokenRef(ref) });
+      await say("deathSafeguard");
+      if (!hasCert) await say("deathNoCert");
       if (P.matchesAny(relation, SPOUSE_WORDS)) await say("deathSpouse");
     };
     await done();
@@ -919,6 +995,7 @@ async function startApp(chosen) {
   const l = chosen || (await chooseLanguage());
   applyLanguage(l);
   await say("welcome");
+  await say("freeWarning");
   let next = null;
   for (;;) {
     try {

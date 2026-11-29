@@ -354,6 +354,56 @@ export const STRINGS = {
   pensionIdDoc: { en: "Pension ID / PPO number", te: "పింఛను ఐడీ / PPO నంబర్", hi: "पेंशन आईडी / PPO नंबर" },
   theirAadhaarDoc: { en: "Their Aadhaar card", te: "వారి ఆధార్ కార్డు", hi: "उनका आधार कार्ड" },
 
+  // ------------------------------------------------------------ security / anti-fraud
+  freeWarning: {
+    en: "This service is free. Never pay anyone, and never share your OTP for money.",
+    te: "ఈ సేవ ఉచితం. ఎవరికీ డబ్బు ఇవ్వకండి. డబ్బు కోసం మీ OTP ఎవరికీ చెప్పకండి.",
+    hi: "यह सेवा मुफ़्त है। किसी को पैसे न दें, और पैसों के लिए अपना OTP किसी को न बताएं।",
+  },
+  secureOtp: {
+    en: "For your safety, I sent an OTP to your registered mobile. Please say the 6 digits.",
+    te: "మీ భద్రత కోసం, మీ నమోదైన మొబైల్‌కు OTP పంపాను. దయచేసి ఆ 6 అంకెలు చెప్పండి.",
+    hi: "आपकी सुरक्षा के लिए, मैंने आपके रजिस्टर्ड मोबाइल पर OTP भेजा है। कृपया 6 अंक बोलिए।",
+  },
+  reporterOtp: {
+    en: "To prevent false reports, I sent an OTP to your mobile. Please say the 6 digits.",
+    te: "తప్పుడు నమోదులు ఆపడానికి, మీ మొబైల్‌కు OTP పంపాను. దయచేసి ఆ 6 అంకెలు చెప్పండి.",
+    hi: "झूठी सूचनाओं को रोकने के लिए, मैंने आपके मोबाइल पर OTP भेजा है। कृपया 6 अंक बोलिए।",
+  },
+  otpLocked: {
+    en: "The OTP did not match three times. For safety, please try again later or visit the office.",
+    te: "OTP మూడుసార్లు సరిపోలలేదు. భద్రత కోసం, తర్వాత ప్రయత్నించండి లేదా కార్యాలయానికి వెళ్లండి.",
+    hi: "OTP तीन बार मेल नहीं खाया। सुरक्षा के लिए, बाद में कोशिश करें या दफ़्तर जाएं।",
+  },
+  otpOk: { en: "Verified. Thank you.", te: "ధృవీకరించబడింది. ధన్యవాదాలు.", hi: "सत्यापित। धन्यवाद।" },
+  deathCertAsk: {
+    en: "Please say the death certificate registration number. If you don't have it yet, say no.",
+    te: "దయచేసి మరణ ధృవీకరణ పత్రం రిజిస్ట్రేషన్ నంబర్ చెప్పండి. ఇంకా లేకపోతే, లేదు అని చెప్పండి.",
+    hi: "कृपया मृत्यु प्रमाणपत्र का पंजीकरण नंबर बोलिए। अगर अभी नहीं है, तो नहीं बोलिए।",
+  },
+  deathLimit: {
+    en: "Too many death reports were made from this phone today. For safety, please visit the panchayat or pension office.",
+    te: "ఈ ఫోన్ నుంచి ఈరోజు చాలా మరణ నమోదులు అయ్యాయి. భద్రత కోసం, పంచాయతీ లేదా పింఛను కార్యాలయానికి వెళ్లండి.",
+    hi: "इस फ़ोन से आज बहुत सारी मृत्यु सूचनाएं दी गई हैं। सुरक्षा के लिए, पंचायत या पेंशन दफ़्तर जाएं।",
+  },
+  deathSafeguard: {
+    en: "To stop false reports, the pension is not stopped at once. The certificate is checked, an SMS goes to the pensioner's registered mobile, and anyone can object within 7 days.",
+    te: "తప్పుడు నమోదులు ఆపడానికి, పింఛను వెంటనే ఆపరు. సర్టిఫికెట్ తనిఖీ చేస్తారు, పింఛనుదారు నమోదైన మొబైల్‌కు SMS వెళ్తుంది, 7 రోజుల్లో ఎవరైనా అభ్యంతరం చెప్పవచ్చు.",
+    hi: "झूठी सूचनाएं रोकने के लिए, पेंशन तुरंत बंद नहीं होती। प्रमाणपत्र जांचा जाता है, पेंशनभोगी के रजिस्टर्ड मोबाइल पर SMS जाता है, और 7 दिनों में कोई भी आपत्ति कर सकता है।",
+  },
+  deathNoCert: {
+    en: "Without the certificate, this report stays on hold. Please get it from the panchayat or municipality.",
+    te: "సర్టిఫికెట్ లేకుండా, ఈ నమోదు నిలిపి ఉంచబడుతుంది. పంచాయతీ లేదా మున్సిపాలిటీ నుంచి తీసుకోండి.",
+    hi: "प्रमाणपत्र के बिना, यह सूचना रोक कर रखी जाएगी। पंचायत या नगरपालिका से प्रमाणपत्र लें।",
+  },
+  sgTitle: { en: "Fraud safeguards", te: "మోసం నివారణ రక్షణలు", hi: "धोखाधड़ी से सुरक्षा" },
+  sgReported: { en: "Report recorded, reporter verified by OTP", te: "నమోదైంది, నమోదు చేసినవారు OTP తో ధృవీకరించబడ్డారు", hi: "सूचना दर्ज, सूचना देने वाले का OTP से सत्यापन" },
+  sgCert: { en: "Death certificate checked with the civil register", te: "మరణ ధృవీకరణ పత్రం పౌర రిజిస్టర్‌తో తనిఖీ", hi: "मृत्यु प्रमाणपत्र की नागरिक रजिस्टर से जांच" },
+  sgCertWaiting: { en: "Waiting for the death certificate", te: "మరణ ధృవీకరణ పత్రం కోసం వేచి ఉంది", hi: "मृत्यु प्रमाणपत्र का इंतज़ार" },
+  sgSms: { en: "SMS sent to the pensioner's registered mobile", te: "పింఛనుదారు నమోదైన మొబైల్‌కు SMS", hi: "पेंशनभोगी के रजिस्टर्ड मोबाइल पर SMS" },
+  sgObjection: { en: "7-day window for anyone to object", te: "అభ్యంతరాలకు 7 రోజుల సమయం", hi: "आपत्ति के लिए 7 दिन का समय" },
+  sgStopped: { en: "Pension stopped correctly", te: "పింఛను సరిగ్గా ఆపబడుతుంది", hi: "पेंशन सही तरीके से बंद" },
+
   backToMenu: { en: "Say menu to go back, or repeat to hear it again.", te: "వెనక్కి వెళ్లడానికి మెనూ, మళ్ళీ వినడానికి మళ్ళీ అని చెప్పండి.", hi: "वापस जाने के लिए मेनू, दोबारा सुनने के लिए दोबारा बोलिए।" },
 };
 

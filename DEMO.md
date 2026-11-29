@@ -20,7 +20,7 @@ Use an Aadhaar number ending in **0–3** for the Telangana demo profile (Lakshm
 | 2:40–2:52 | **"మెనూ"** → **"నా దరఖాస్తు ఏమైంది?"** | Status timeline plus the life-certificate reminder |
 | 2:52–3:00 | Close: *"Voice-first, Telugu-first, built for the people forms leave behind. Adhikar Vani."* | |
 
-**If you have extra time,** show **"మరణం నమోదు"** (report a death) or the **Talk to a human** button.
+**If you have extra time,** show **"మరణం నమోదు"** (report a death). Give a certificate number, then the OTP **123456**, and the **🛡️ Fraud safeguards** timeline appears (certificate check → SMS to pensioner → 7-day objection window). Mention: *"So no living person's pension can be stopped by a false report."*
 
 **Tips**
 - Hold the phone 20–30 cm from your mouth. Wait for the red mic before speaking.
