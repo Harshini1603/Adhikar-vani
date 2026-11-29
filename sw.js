@@ -2,7 +2,7 @@
 // App files: network first (so updates arrive), falling back to the saved copy offline.
 // Fonts: saved the first time they load, then served from the phone.
 
-const VERSION = "adhikar-vani-v6";
+const VERSION = "adhikar-vani-v7";
 const SHELL = [
   "./",
   "index.html",

@@ -541,3 +541,6 @@ body { background: transparent; }
     backdrop-filter: none;
   }
 }
+/* Keep the coloured reference-number card solid (the glass rule above must not override it). */
+.card.ref-card { background: linear-gradient(135deg, var(--brand), #3546b8); border: 0; color: #fff; }
+@media (prefers-color-scheme: dark) { .card.ref-card { background: linear-gradient(135deg, #2a3a9a, #4152c4); } }
