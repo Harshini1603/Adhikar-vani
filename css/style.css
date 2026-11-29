@@ -451,3 +451,4 @@ body[data-state="listening"] .mic-status { color: var(--danger); }
 .install-btn { margin-top: 4px; border: 2px solid var(--green); background: var(--green-soft); color: var(--green); border-radius: 999px; padding: 8px 16px; font-weight: 700; cursor: pointer; }
 .offline-note { margin-top: 6px; }
 .offline-pill { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--saffron-soft); color: var(--saffron); vertical-align: middle; }
+.scheme .note { font-size: 15px; color: var(--ink-2); background: var(--brand-soft); border-radius: 10px; padding: 6px 10px; }

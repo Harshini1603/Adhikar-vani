@@ -351,6 +351,7 @@ function schemeCard(s, i) {
       h("h3", {}, pick(s.name)),
       lang !== "en" ? h("p", { class: "sub" }, s.name.en) : null,
       h("p", { class: "benefit" }, pick(s.benefit)),
+      s.note ? h("p", { class: "note" }, "ℹ️ ", pick(s.note)) : null,
       h("p", { class: "where" }, "📍 ", pick(s.where)),
       h("p", { class: "src" }, `${t("source")}: `, src),
       h("div", { class: "scheme-actions" },

@@ -11,7 +11,9 @@
     "widow": "true if the person must be a widow",
     "minDisability": "minimum disability percentage on the certificate",
     "minLand / maxLand": "farm land owned, in acres",
-    "anyOf": "list of rule groups; at least one group must match (for example: elderly OR widow OR disabled)"
+    "anyOf": "list of rule groups; at least one group must match (for example: elderly OR widow OR disabled)",
+    "note (optional)": "{en, te, hi} caveat shown on the result card",
+    "lastChecked": "date (YYYY-MM-DD) the source was last checked to open, or null if it could not be checked"
   },
   "documents": {
     "aadhaar": { "en": "Aadhaar card", "te": "ఆధార్ కార్డు", "hi": "आधार कार्ड",
@@ -43,7 +45,8 @@
       "where": { "en": "Any Ayushman hospital or Common Service Centre", "te": "ఏదైనా ఆయుష్మాన్ ఆసుపత్రి లేదా మీ సేవ కేంద్రం", "hi": "कोई भी आयुष्मान अस्पताल या कॉमन सर्विस सेंटर" },
       "docs": ["aadhaar", "mobile"],
       "rules": { "minAge": 70 },
-      "source": "https://beneficiary.nha.gov.in"
+      "source": "https://beneficiary.nha.gov.in",
+      "lastChecked": null
     },
     {
       "id": "pmjay", "level": "central", "pension": false,
@@ -51,8 +54,10 @@
       "benefit": { "en": "Free hospital care up to 5 lakh rupees a year per family.", "te": "కుటుంబానికి ఏడాదికి 5 లక్షల వరకు ఉచిత ఆసుపత్రి చికిత్స.", "hi": "हर परिवार को साल में 5 लाख रुपये तक मुफ़्त इलाज।" },
       "where": { "en": "Common Service Centre or Ayushman hospital", "te": "మీ సేవ కేంద్రం లేదా ఆయుష్మాన్ ఆసుపత్రి", "hi": "कॉमन सर्विस सेंटर या आयुष्मान अस्पताल" },
       "docs": ["aadhaar", "ration"],
+      "note": { "en": "The ration card is only a first check. Eligibility is confirmed against the official beneficiary list at the centre.", "te": "రేషన్ కార్డు మొదటి తనిఖీ మాత్రమే. అర్హతను కేంద్రంలో అధికారిక లబ్ధిదారుల జాబితాతో నిర్ధారిస్తారు.", "hi": "राशन कार्ड सिर्फ़ पहली जांच है। पात्रता की पुष्टि केंद्र पर आधिकारिक लाभार्थी सूची से होती है।" },
       "rules": { "maxAge": 69, "cards": ["bpl", "aay"] },
-      "source": "https://beneficiary.nha.gov.in"
+      "source": "https://beneficiary.nha.gov.in",
+      "lastChecked": null
     },
     {
       "id": "nsap_old_age", "level": "central", "pension": true,
@@ -61,7 +66,8 @@
       "where": { "en": "Gram panchayat or block office", "te": "గ్రామ పంచాయతీ లేదా మండల కార్యాలయం", "hi": "ग्राम पंचायत या ब्लॉक कार्यालय" },
       "docs": ["aadhaar", "ration", "age", "bank", "photo"],
       "rules": { "states": ["OTHER"], "minAge": 60, "cards": ["bpl", "aay"] },
-      "source": "https://nsap.nic.in"
+      "source": "https://nsap.nic.in",
+      "lastChecked": null
     },
     {
       "id": "nsap_widow", "level": "central", "pension": true,
@@ -70,7 +76,8 @@
       "where": { "en": "Gram panchayat or block office", "te": "గ్రామ పంచాయతీ లేదా మండల కార్యాలయం", "hi": "ग्राम पंचायत या ब्लॉक कार्यालय" },
       "docs": ["aadhaar", "ration", "spouseDeath", "bank", "photo"],
       "rules": { "states": ["OTHER"], "gender": "f", "widow": true, "minAge": 40, "maxAge": 79, "cards": ["bpl", "aay"] },
-      "source": "https://nsap.nic.in"
+      "source": "https://nsap.nic.in",
+      "lastChecked": null
     },
     {
       "id": "nsap_disability", "level": "central", "pension": true,
@@ -79,16 +86,18 @@
       "where": { "en": "Gram panchayat or block office", "te": "గ్రామ పంచాయతీ లేదా మండల కార్యాలయం", "hi": "ग्राम पंचायत या ब्लॉक कार्यालय" },
       "docs": ["aadhaar", "ration", "disability", "bank", "photo"],
       "rules": { "states": ["OTHER"], "minDisability": 80, "minAge": 18, "maxAge": 79, "cards": ["bpl", "aay"] },
-      "source": "https://nsap.nic.in"
+      "source": "https://nsap.nic.in",
+      "lastChecked": null
     },
     {
       "id": "pmkisan", "level": "central", "pension": false,
       "name": { "en": "PM-KISAN", "te": "పీఎం కిసాన్", "hi": "पीएम किसान" },
-      "benefit": { "en": "6,000 rupees a year for farmers who own land. Paid in three parts.", "te": "భూమి ఉన్న రైతులకు ఏడాదికి 6,000 రూపాయలు. మూడు విడతల్లో.", "hi": "ज़मीन वाले किसानों को साल में 6,000 रुपये। तीन किस्तों में।" },
+      "benefit": { "en": "6,000 rupees a year for farmers who own land. Paid in three parts. Income-tax payers are not eligible.", "te": "భూమి ఉన్న రైతులకు ఏడాదికి 6,000 రూపాయలు. మూడు విడతల్లో. ఆదాయపు పన్ను కట్టేవారు అర్హులు కారు.", "hi": "ज़मीन वाले किसानों को साल में 6,000 रुपये। तीन किस्तों में। आयकर देने वाले पात्र नहीं हैं।" },
       "where": { "en": "Agriculture office or Common Service Centre", "te": "వ్యవసాయ కార్యాలయం లేదా మీ సేవ కేంద్రం", "hi": "कृषि कार्यालय या कॉमन सर्विस सेंटर" },
       "docs": ["aadhaar", "land", "bank", "mobile"],
-      "rules": { "minAge": 18, "minLand": 0.01, "maxIncome": 1000000 },
-      "source": "https://pmkisan.gov.in"
+      "rules": { "minAge": 18, "minLand": 0.01 },
+      "source": "https://pmkisan.gov.in",
+      "lastChecked": null
     },
     {
       "id": "pmkmy", "level": "central", "pension": false,
@@ -97,7 +106,8 @@
       "where": { "en": "Common Service Centre", "te": "మీ సేవ / కామన్ సర్వీస్ సెంటర్", "hi": "कॉमन सर्विस सेंटर" },
       "docs": ["aadhaar", "land", "bank"],
       "rules": { "occupations": ["farmer"], "minAge": 18, "maxAge": 40, "minLand": 0.01, "maxLand": 5 },
-      "source": "https://maandhan.in"
+      "source": "https://maandhan.in",
+      "lastChecked": null
     },
     {
       "id": "pmsym", "level": "central", "pension": false,
@@ -106,7 +116,8 @@
       "where": { "en": "Common Service Centre", "te": "మీ సేవ / కామన్ సర్వీస్ సెంటర్", "hi": "कॉमन सर्विस सेंटर" },
       "docs": ["aadhaar", "bank"],
       "rules": { "occupations": ["worker"], "minAge": 18, "maxAge": 40, "maxIncome": 180000 },
-      "source": "https://maandhan.in"
+      "source": "https://maandhan.in",
+      "lastChecked": null
     },
     {
       "id": "pmsby", "level": "central", "pension": false,
@@ -115,7 +126,8 @@
       "where": { "en": "Your bank branch", "te": "మీ బ్యాంకు శాఖ", "hi": "आपकी बैंक शाखा" },
       "docs": ["aadhaar", "bank"],
       "rules": { "minAge": 18, "maxAge": 70 },
-      "source": "https://jansuraksha.gov.in"
+      "source": "https://jansuraksha.gov.in",
+      "lastChecked": null
     },
     {
       "id": "nfsa_ration", "level": "central", "pension": false,
@@ -124,7 +136,8 @@
       "where": { "en": "Tahsildar office or village secretariat", "te": "తహసీల్దార్ కార్యాలయం లేదా గ్రామ సచివాలయం", "hi": "तहसील कार्यालय या पंचायत भवन" },
       "docs": ["aadhaar", "income", "photo"],
       "rules": { "cards": ["none"], "maxIncome": 200000 },
-      "source": "https://nfsa.gov.in"
+      "source": "https://nfsa.gov.in",
+      "lastChecked": null
     },
 
     {
@@ -135,7 +148,8 @@
       "docs": ["aadhaar", "ration", "age", "bank", "photo"],
       "widowDocs": ["spouseDeath"], "disabilityDocs": ["disability"],
       "rules": { "states": ["TS"], "cards": ["bpl", "aay"], "anyOf": [ { "minAge": 57 }, { "widow": true, "gender": "f" }, { "minDisability": 40 } ] },
-      "source": "https://aasara.telangana.gov.in"
+      "source": "https://aasara.telangana.gov.in",
+      "lastChecked": null
     },
     {
       "id": "ts_aarogyasri", "level": "state", "state": "TS", "pension": false,
@@ -144,7 +158,8 @@
       "where": { "en": "Aarogyamithra desk at a network hospital", "te": "నెట్‌వర్క్ ఆసుపత్రిలో ఆరోగ్యమిత్ర కౌంటర్", "hi": "नेटवर्क अस्पताल में आरोग्यमित्र काउंटर" },
       "docs": ["aadhaar", "ration"],
       "rules": { "states": ["TS"], "cards": ["bpl", "aay"] },
-      "source": "https://aarogyasri.telangana.gov.in"
+      "source": "https://aarogyasri.telangana.gov.in",
+      "lastChecked": null
     },
     {
       "id": "ts_rythu_bharosa", "level": "state", "state": "TS", "pension": false,
@@ -153,7 +168,8 @@
       "where": { "en": "Agriculture Extension Officer or Rythu Vedika", "te": "వ్యవసాయ విస్తరణ అధికారి లేదా రైతు వేదిక", "hi": "कृषि विस्तार अधिकारी या रैतु वेदिका" },
       "docs": ["aadhaar", "land", "bank"],
       "rules": { "states": ["TS"], "minLand": 0.01 },
-      "source": "Telangana Agriculture Department"
+      "source": "Telangana Agriculture Department",
+      "lastChecked": null
     },
     {
       "id": "ts_mahalakshmi", "level": "state", "state": "TS", "pension": false,
@@ -162,7 +178,8 @@
       "where": { "en": "Show Aadhaar to the bus conductor", "te": "కండక్టర్‌కు ఆధార్ చూపించండి", "hi": "कंडक्टर को आधार दिखाएं" },
       "docs": ["aadhaar"],
       "rules": { "states": ["TS"], "gender": "f" },
-      "source": "TGSRTC"
+      "source": "TGSRTC",
+      "lastChecked": null
     },
 
     {
@@ -173,7 +190,8 @@
       "docs": ["aadhaar", "ration", "age", "bank", "photo"],
       "widowDocs": ["spouseDeath"], "disabilityDocs": ["disability"],
       "rules": { "states": ["AP"], "cards": ["bpl", "aay"], "anyOf": [ { "minAge": 60 }, { "widow": true, "gender": "f" }, { "minDisability": 40 } ] },
-      "source": "https://sspensions.ap.gov.in"
+      "source": "https://sspensions.ap.gov.in",
+      "lastChecked": null
     },
     {
       "id": "ap_ntr_vaidya_seva", "level": "state", "state": "AP", "pension": false,
@@ -182,7 +200,8 @@
       "where": { "en": "Vaidya Mithra desk at a network hospital", "te": "నెట్‌వర్క్ ఆసుపత్రిలో వైద్య మిత్ర కౌంటర్", "hi": "नेटवर्क अस्पताल में वैद्य मित्र काउंटर" },
       "docs": ["aadhaar", "ration"],
       "rules": { "states": ["AP"], "cards": ["bpl", "aay"] },
-      "source": "Dr. NTR Vaidya Seva Trust"
+      "source": "Dr. NTR Vaidya Seva Trust",
+      "lastChecked": null
     },
     {
       "id": "ap_annadata_sukhibhava", "level": "state", "state": "AP", "pension": false,
@@ -191,7 +210,8 @@
       "where": { "en": "Rythu Seva Kendram or village secretariat", "te": "రైతు సేవా కేంద్రం లేదా గ్రామ సచివాలయం", "hi": "रैतु सेवा केंद्रम या ग्राम सचिवालय" },
       "docs": ["aadhaar", "land", "bank"],
       "rules": { "states": ["AP"], "minLand": 0.01 },
-      "source": "AP Agriculture Department"
+      "source": "AP Agriculture Department",
+      "lastChecked": null
     },
     {
       "id": "ap_stree_shakti", "level": "state", "state": "AP", "pension": false,
@@ -200,7 +220,8 @@
       "where": { "en": "Show Aadhaar to the bus conductor", "te": "కండక్టర్‌కు ఆధార్ చూపించండి", "hi": "कंडक्टर को आधार दिखाएं" },
       "docs": ["aadhaar"],
       "rules": { "states": ["AP"], "gender": "f" },
-      "source": "APSRTC"
+      "source": "APSRTC",
+      "lastChecked": null
     },
 
     {
@@ -210,7 +231,8 @@
       "where": { "en": "RTPS counter at the block office", "te": "బ్లాక్ కార్యాలయంలో RTPS కౌంటర్", "hi": "प्रखंड कार्यालय का RTPS काउंटर" },
       "docs": ["aadhaar", "age", "bank", "photo"],
       "rules": { "states": ["BR"], "minAge": 60 },
-      "source": "Bihar Social Welfare Department"
+      "source": "Bihar Social Welfare Department",
+      "lastChecked": null
     },
     {
       "id": "br_laxmibai", "level": "state", "state": "BR", "pension": true,
@@ -219,7 +241,8 @@
       "where": { "en": "RTPS counter at the block office", "te": "బ్లాక్ కార్యాలయంలో RTPS కౌంటర్", "hi": "प्रखंड कार्यालय का RTPS काउंटर" },
       "docs": ["aadhaar", "spouseDeath", "income", "bank", "photo"],
       "rules": { "states": ["BR"], "gender": "f", "widow": true, "minAge": 18, "maxIncome": 60000 },
-      "source": "Bihar Social Welfare Department"
+      "source": "Bihar Social Welfare Department",
+      "lastChecked": null
     },
     {
       "id": "br_nishaktata", "level": "state", "state": "BR", "pension": true,
@@ -228,7 +251,8 @@
       "where": { "en": "RTPS counter at the block office", "te": "బ్లాక్ కార్యాలయంలో RTPS కౌంటర్", "hi": "प्रखंड कार्यालय का RTPS काउंटर" },
       "docs": ["aadhaar", "disability", "bank", "photo"],
       "rules": { "states": ["BR"], "minDisability": 40 },
-      "source": "Bihar Social Welfare Department"
+      "source": "Bihar Social Welfare Department",
+      "lastChecked": null
     },
     {
       "id": "br_mahila_rojgar", "level": "state", "state": "BR", "pension": false,
@@ -237,7 +261,8 @@
       "where": { "en": "Jeevika self-help group or block office", "te": "జీవిక స్వయం సహాయక సంఘం లేదా బ్లాక్ కార్యాలయం", "hi": "जीविका स्वयं सहायता समूह या प्रखंड कार्यालय" },
       "docs": ["aadhaar", "bank"],
       "rules": { "states": ["BR"], "gender": "f", "minAge": 18, "maxAge": 60 },
-      "source": "Bihar Rural Livelihoods Mission (Jeevika)"
+      "source": "Bihar Rural Livelihoods Mission (Jeevika)",
+      "lastChecked": null
     },
 
     {
@@ -247,7 +272,8 @@
       "where": { "en": "Grama One, Karnataka One or Bapuji Seva Kendra", "te": "గ్రామ వన్, కర్ణాటక వన్ లేదా బాపూజీ సేవా కేంద్రం", "hi": "ग्राम वन, कर्नाटक वन या बापूजी सेवा केंद्र" },
       "docs": ["aadhaar", "ration", "bank"],
       "rules": { "states": ["KA"], "gender": "f", "minAge": 18, "cards": ["bpl", "aay", "apl"] },
-      "source": "Karnataka Women and Child Development Department"
+      "source": "Karnataka Women and Child Development Department",
+      "lastChecked": null
     },
     {
       "id": "ka_shakti", "level": "state", "state": "KA", "pension": false,
@@ -256,7 +282,8 @@
       "where": { "en": "Show Aadhaar to the bus conductor", "te": "కండక్టర్‌కు ఆధార్ చూపించండి", "hi": "कंडक्टर को आधार दिखाएं" },
       "docs": ["aadhaar"],
       "rules": { "states": ["KA"], "gender": "f" },
-      "source": "KSRTC"
+      "source": "KSRTC",
+      "lastChecked": null
     },
     {
       "id": "ka_anna_bhagya", "level": "state", "state": "KA", "pension": false,
@@ -265,7 +292,8 @@
       "where": { "en": "Your ration shop", "te": "మీ రేషన్ షాపు", "hi": "आपकी राशन दुकान" },
       "docs": ["ration", "aadhaar"],
       "rules": { "states": ["KA"], "cards": ["bpl", "aay"] },
-      "source": "Karnataka Food and Civil Supplies Department"
+      "source": "Karnataka Food and Civil Supplies Department",
+      "lastChecked": null
     },
     {
       "id": "ka_sandhya_suraksha", "level": "state", "state": "KA", "pension": true,
@@ -274,7 +302,8 @@
       "where": { "en": "Nadakacheri (taluk office)", "te": "నాడకచేరి (తాలూకా కార్యాలయం)", "hi": "नाडकचेरी (तालुक कार्यालय)" },
       "docs": ["aadhaar", "age", "income", "bank", "photo"],
       "rules": { "states": ["KA"], "minAge": 60, "cards": ["bpl", "aay"] },
-      "source": "Karnataka Social Security and Pensions Directorate"
+      "source": "Karnataka Social Security and Pensions Directorate",
+      "lastChecked": null
     }
   ]
 }

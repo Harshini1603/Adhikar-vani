@@ -57,6 +57,8 @@ export function validateDb(db) {
       if (!db.documents[d]) problems.push(`${s.id}: unknown document ${d}`);
     }
     if (!s.rules) problems.push(`${s.id}: no rules`);
+    if (s.note) for (const l of ["en", "te", "hi"]) if (!s.note[l]) problems.push(`${s.id}: missing note.${l}`);
+    if (!("lastChecked" in s)) problems.push(`${s.id}: missing lastChecked`);
   }
   return problems;
 }
