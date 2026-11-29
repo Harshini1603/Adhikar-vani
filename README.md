@@ -80,6 +80,8 @@ Then open **http://localhost:8080**. The image is plain `nginx:1.27-alpine` serv
 
 **No environment variables, API keys or secrets are needed**, so there is no `.env` file to create.
 
+> **Microphone needs HTTPS or localhost.** Browsers only allow speech recognition on a secure origin. Use **http://localhost:8080** for Docker, or the GitHub Pages **https://** link. Never open it via a LAN IP (for example http://192.168.x.x:8080): the microphone will be blocked there.
+
 ## Architecture
 
 ```
