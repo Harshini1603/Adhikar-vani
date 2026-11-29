@@ -26,6 +26,11 @@ let autoListen = true;
 let pending = null; // resolver of the current input wait
 let lastLine = null; // last spoken line, for the Repeat button
 let person = null; // the session profile: in memory only, gone on reload
+let listenOverride = null; // recogniser language for the next listen only
+// Offline: the app still works (it is saved on the phone by sw.js), but the browser's
+// speech recogniser needs internet, so answers are tapped or typed until it returns.
+let offline = typeof navigator !== "undefined" && navigator.onLine === false;
+const canHear = () => !micBlocked && !offline;
 
 /** Thrown to jump to another flow (or to the menu when flow is null). */
 class GoTo extends Error {
@@ -53,7 +58,7 @@ function setState(kind) {
   document.body.dataset.state = kind;
   ui.mic.classList.toggle("live", kind === "listening");
   ui.status.textContent =
-    kind === "listening" ? t("tapToStop") : kind === "speaking" ? t("speaking") : micBlocked ? "" : t("tapToSpeak");
+    kind === "listening" ? t("tapToStop") : kind === "speaking" ? t("speaking") : offline ? t("offlineShort") : micBlocked ? "" : t("tapToSpeak");
   ui.mic.setAttribute("aria-label", kind === "listening" ? t("tapToStop") : t("tapToSpeak"));
 }
 
@@ -129,10 +134,13 @@ function resolveInput(r) {
 }
 
 function startListening() {
-  if (micBlocked || !pending) return;
+  if (!canHear() || !pending) return;
   setState("listening");
   showHeard("");
-  listen(SPEECH_LANG[lang], { onInterim: (txt) => showHeard(txt, true) }).then((r) => {
+  // One retry can listen in Indian English, for people who answer in English (see ask()).
+  const recogniserLang = listenOverride || SPEECH_LANG[lang];
+  listenOverride = null;
+  listen(recogniserLang, { onInterim: (txt) => showHeard(txt, true) }).then((r) => {
     if (r.error === "aborted") return;
     setState("idle");
     resolveInput(r);
@@ -153,6 +161,10 @@ function waitForInput(options, reveal) {
 ui.mic.addEventListener("click", () => {
   if (isListening()) return finishListening(); // tap to stop
   stopSpeaking();
+  if (offline) {
+    if (!navigator.onLine) return showBanner(t("offlineMode"));
+    offline = false; // the speech service failed earlier but the phone is online: try again
+  }
   if (micBlocked && canListen) micBlocked = false; // let the person retry after allowing the mic
   autoListen = true;
   if (pending) startListening();
@@ -210,10 +222,11 @@ async function ask({ key, vars, enVars, text, enText, prompt, options = [], pars
   await doPrompt();
   let fails = 0;
   let silences = 0;
-  let revealed = reveal || micBlocked;
+  let revealed = reveal || micBlocked || offline;
   for (;;) {
-    const r = await waitForInput(options, revealed || micBlocked);
+    const r = await waitForInput(options, revealed || micBlocked || offline);
 
+    if (r.cmd === "refresh") { revealed = revealed || offline; continue; } // went offline: show tap answers
     if (r.cmd === "repeat") { await doPrompt(); continue; }
     if (r.cmd === "human") { await openHelp(); await doPrompt(); continue; }
     if (r.tap !== undefined) {
@@ -223,7 +236,12 @@ async function ask({ key, vars, enVars, text, enText, prompt, options = [], pars
     }
 
     if (r.error) {
-      if (["not-allowed", "service-not-allowed", "audio-capture", "unsupported", "network"].includes(r.error)) {
+      if (r.error === "network") {
+        goOffline();
+        revealed = true;
+        continue;
+      }
+      if (["not-allowed", "service-not-allowed", "audio-capture", "unsupported"].includes(r.error)) {
         micBlocked = true;
         showBanner(canListen ? t("micBlocked") : t("noRecognition"));
         revealed = true;
@@ -257,6 +275,9 @@ async function ask({ key, vars, enVars, text, enText, prompt, options = [], pars
     }
     if (value == null) {
       fails++;
+      // Code-mixed fallback: if a Telugu / Hindi answer was not understood, listen once in
+      // Indian English, which catches people who reply fully in English.
+      if (lang !== "en" && fails === 1 && !r.typed) listenOverride = SPEECH_LANG.en;
       if (P.isQuestion(r.text)) await say("dontKnow");
       else await say("notCaught");
       if (fails >= 2 && !revealed) {
@@ -644,7 +665,7 @@ async function sixQuestions() {
       ],
       parse: (s) => {
         const n = P.parseNumber(s);
-        if (n != null && n > 0 && n <= 100) return { pct: n };
+        if (n != null && n >= 10 && n <= 100) return { pct: n };
         const choice = P.parseChoice(s, P.WIDOW_DIS_OPTIONS, { ordinals: false });
         // "I am not a widow" / "వితంతువును కాదు": a plain negative means neither.
         if (choice === "widow" && P.parseYesNo(s) === false) return "none";
@@ -972,6 +993,56 @@ async function deathFlow() {
 
 const FLOWS = { schemes: schemesFlow, status: statusFlow, life: lifeFlow, death: deathFlow };
 
+// ================================================================ offline + install
+
+function goOffline() {
+  offline = true;
+  stopListening();
+  showBanner(`${t("offlineMode")} ${t("offlineVoiceTip")}`);
+  ui.form.hidden = false; // free-text answers (names, dates) need the keyboard offline
+  setState("idle");
+  if (pending) resolveInput({ cmd: "refresh" });
+}
+
+function goOnline() {
+  if (!offline) return;
+  offline = false;
+  showBanner(t("backOnline"));
+  autoListen = true;
+  setState("idle");
+  if (pending) startListening();
+}
+
+window.addEventListener("offline", goOffline);
+window.addEventListener("online", goOnline);
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", async () => {
+    try {
+      await navigator.serviceWorker.register("sw.js");
+      const reg = await navigator.serviceWorker.ready;
+      // Save the fonts already loaded on this first visit, so Telugu and Hindi text looks right offline.
+      const fonts = performance.getEntriesByType("resource").map((e) => e.name).filter((u) => u.includes("fonts.g"));
+      reg.active?.postMessage({ type: "cache-urls", urls: fonts });
+    } catch {}
+  });
+}
+
+let installPrompt = null;
+const installBtn = $("#install-btn");
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  installBtn.hidden = false;
+});
+installBtn?.addEventListener("click", async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice.catch(() => {});
+  installPrompt = null;
+  installBtn.hidden = true;
+});
+
 // ================================================================ start
 
 async function loadDb() {
@@ -992,8 +1063,10 @@ async function startApp(chosen) {
   setState("idle");
   db = db || (await loadDb());
   if (!canListen) showBanner(STRINGS.noRecognition.en);
+  if (offline) goOffline();
   const l = chosen || (await chooseLanguage());
   applyLanguage(l);
+  if (offline) goOffline(); // repeat the offline notice in the chosen language
   await say("welcome");
   await say("freeWarning");
   let next = null;

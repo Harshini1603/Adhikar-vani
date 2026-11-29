@@ -12,6 +12,8 @@ export function normalize(text) {
   s = s.replace(/[౦-౯]/g, (d) => String(TELUGU_DIGITS.indexOf(d)));
   s = s.replace(/[०-९]/g, (d) => String(DEVANAGARI_DIGITS.indexOf(d)));
   s = s.replace(/(\d),(?=\d)/g, "$1"); // 60,000 -> 60000
+  // Invisible joiners and Hindi spelling variants that recognisers output inconsistently.
+  s = s.replace(/[\u200b-\u200d\ufeff]/g, "").replace(/\u093c/g, "").replace(/\u0901/g, "\u0902");
   s = s.replace(/[,!?;:"'()।॥\-–₹]/g, " ");
   s = s.replace(/\.(?!\d)/g, " "); // keep decimals like 1.5
   return s.replace(/\s+/g, " ").trim();
@@ -150,7 +152,7 @@ export function parseAge(text) {
 
 /** Yearly family income in rupees ("no income" -> 0), or null. */
 export function parseIncome(text) {
-  if (matchesAny(text, ["no income", "nothing", "zero", "ఏమీ లేదు", "ఆదాయం లేదు", "कुछ नहीं", "कोई आय नहीं", "आय नहीं"])) return 0;
+  if (matchesAny(text, ["no income", "nothing", "zero", "ఏమీ లేదు", "ఆదాయం లేదు", "ఇన్‌కమ్ లేదు", "నో ఇన్‌కమ్", "कुछ नहीं", "इनकम नहीं", "नो इनकम", "income ledu", "income nahi", "कोई आय नहीं", "आय नहीं"])) return 0;
   const n = parseNumber(text);
   if (n == null) return null;
   // Below 1,000 a year is not a realistic yearly income: the unit was probably lost.
@@ -341,4 +343,89 @@ export const isHuman = (t) => matchesAny(t, HUMAN_WORDS);
 export function isQuestion(text) {
   const s = normalize(text);
   return s.split(" ").length >= 3 && matchesAny(s, QUESTION_WORDS);
+}
+
+
+// ================================================================ code-mixed speech
+// People in Bharat mix languages in one sentence: "నాకు white card ఉంది", "mera
+// age seventy two hai", "naaku land ledu". A Telugu or Hindi recogniser also writes
+// English words in Telugu / Devanagari script ("వైట్ కార్డ్", "व्हाइट कार्ड",
+// "సిక్స్టీ థౌజండ్"). Everything below teaches the matchers those forms, so a
+// sentence can mix two or three languages and still be understood.
+
+const extend = (arr, more) => arr.push(...more);
+const extendOption = (options, value, more) => options.find((o) => o.value === value).keywords.push(...more);
+
+// yes / no
+extend(YES, [
+  "యెస్", "రైట్", "ఓకె", "సరి", "అవునండి", "ఉందండి", "కరెక్టే",
+  "येस", "राइट", "करेक्ट", "ओक", "हांजी", "जी हां", "है जी",
+  "haanji", "ha ji", "haan", "avunandi", "aunandi", "sari", "undhi", "hai", "theek", "thik", "sahi",
+]);
+extend(NO, [
+  "నాట్", "రాంగ్", "కాదండి", "లేదండి",
+  "नॉट", "रॉन्ग", "रांग", "नहीं जी",
+  "kadhu", "kaadhu", "ledhu", "ledandi", "nahin ji", "galat", "nako",
+]);
+
+// English numbers written in Telugu / Devanagari script, and romanised Telugu / Hindi numbers.
+Object.assign(UNITS, {
+  "జీరో": 0, "వన్": 1, "టూ": 2, "త్రీ": 3, "ఫోర్": 4, "ఫైవ్": 5, "సిక్స్": 6, "సెవెన్": 7, "ఎయిట్": 8, "నైన్": 9, "టెన్": 10,
+  "ज़ीरो": 0, "जीरो": 0, "वन": 1, "टू": 2, "थ्री": 3, "फोर": 4, "फ़ोर": 4, "फाइव": 5, "फ़ाइव": 5, "सिक्स": 6, "सेवन": 7, "एट": 8, "नाइन": 9, "टेन": 10,
+  okati: 1, rendu: 2, moodu: 3, mudu: 3, nalugu: 4, aidu: 5, aaru: 6, enimidi: 8, tommidi: 9,
+  ek: 1, teen: 3, paanch: 5, panch: 5, chhe: 6, saat: 7, aath: 8, nau: 9,
+});
+Object.assign(TENS, {
+  "ట్వంటీ": 20, "ట్వెంటీ": 20, "థర్టీ": 30, "ఫోర్టీ": 40, "ఫార్టీ": 40, "ఫిఫ్టీ": 50, "సిక్స్టీ": 60, "సెవెంటీ": 70, "సెవెన్టీ": 70, "ఎయిటీ": 80, "ఎయిట్టీ": 80, "నైంటీ": 90,
+  "ट्वेंटी": 20, "थर्टी": 30, "फोर्टी": 40, "फ़ोर्टी": 40, "फिफ्टी": 50, "फ़िफ़्टी": 50, "सिक्सटी": 60, "सिक्स्टी": 60, "सेवेंटी": 70, "सेवनटी": 70, "एटी": 80, "नाइंटी": 90,
+  padi: 10, iravai: 20, muppai: 30, nalabai: 40, nalabhai: 40, yabhai: 50, yabai: 50, aravai: 60, debbai: 70, debbhai: 70, enabai: 80, enabhai: 80, tombai: 90,
+  das: 10, bees: 20, tees: 30, chalis: 40, chaalis: 40, pachas: 50, pachaas: 50, saath: 60, sattar: 70, assi: 80, nabbe: 90,
+});
+Object.assign(HUNDRED, { "హండ్రెడ్": 100, "हंड्रेड": 100, vanda: 100, sau: 100 });
+Object.assign(THOUSAND, { "థౌజండ్": 1000, "థౌసండ్": 1000, "థౌజెండ్": 1000, "थाउजेंड": 1000, "थाउज़ेंड": 1000, "थाउजंड": 1000, "थाउसेंड": 1000, veyyi: 1000, vela: 1000, hazaar: 1000, hajaar: 1000 });
+Object.assign(LAKH, { "లాక్": 100000, "లాఖ్": 100000, "లాక్స్": 100000, "లక్షలు": 100000, "लैख": 100000, "लाख़": 100000, laksha: 100000, lakshalu: 100000, laakh: 100000 });
+
+// answers
+extendOption(GENDER_OPTIONS, "f", ["ఉమన్", "లేడీ", "ఫిమేల్", "वुमन", "लेडी", "फीमेल", "aadadi", "aada", "auratein"]);
+extendOption(GENDER_OPTIONS, "m", ["మ్యాన్", "జెంట్స్", "మగవాడ", "मैन", "जेंट्स", "magavadu", "aadmi", "purush"]);
+extendOption(WORK_OPTIONS, "farmer", ["ఫార్మర్", "ఫార్మింగ్", "అగ్రికల్చర్", "ఫార్మ్", "फार्मर", "फ़ार्मर", "फार्मिंग", "एग्रीकल्चर", "vyavasayam", "vyavasaayam", "kheti", "kisaan", "raitu"]);
+extendOption(WORK_OPTIONS, "worker", ["లేబర్", "వర్కర్", "డైలీ", "వేజ్", "కన్స్ట్రక్షన్", "लेबर", "वर्कर", "डेली", "कंस्ट्रक्शन", "mazdoori", "majduri", "coolie pani", "kuli"]);
+extendOption(WORK_OPTIONS, "other", ["హౌస్ వైఫ్", "హోమ్", "రిటైర్డ్", "నథింగ్", "हाउसवाइफ", "रिटायर्ड", "नथिंग", "intlo", "ghar par", "kuch nahi"]);
+extendOption(CARD_OPTIONS, "aay", ["अंत्योदय", "antyoday", "anthyodaya"]);
+extendOption(CARD_OPTIONS, "bpl", ["వైట్", "బీపీఎల్", "ఫుడ్ సెక్యూరిటీ", "व्हाइट", "वाइट", "बीपीएल", "tella card", "white card", "safed card"]);
+extendOption(CARD_OPTIONS, "apl", ["ఆరెంజ్", "पिंक", "ऑरेंज", "gulabi", "gulaabi"]);
+extendOption(CARD_OPTIONS, "none", ["నో కార్డ్", "కార్డ్ లేదు", "కార్డు లేదు", "नो कार्ड", "कार्ड नहीं", "card ledu", "card nahi", "koi card nahi"]);
+extendOption(WIDOW_DIS_OPTIONS, "both", ["బోత్", "बोथ", "dono", "rendu kuda"]);
+extendOption(WIDOW_DIS_OPTIONS, "widow", ["విడో", "విడోని", "विडो", "vidhava", "vidhwa", "vitantuvu"]);
+extendOption(WIDOW_DIS_OPTIONS, "disability", ["డిసేబుల్", "డిసెబిలిటీ", "హ్యాండీక్యాప్", "डिसेबल", "डिसेबिलिटी", "हैंडीकैप", "viklang", "divyang", "vikalanga"]);
+extendOption(WIDOW_DIS_OPTIONS, "none", ["నో", "నన్", "नो", "नन", "kuch nahi", "emi ledu", "nahi"]);
+extendOption(INTENT_OPTIONS, "death", ["డెత్", "డెడ్", "చనిపోయారు", "डेड", "maranam", "chanipoyaru", "chanipoyindi", "mar gaye", "guzar gaye", "dehant"]);
+extendOption(INTENT_OPTIONS, "status", ["అప్లికేషన్", "ట్రాక్", "एप्लीकेशन", "एप्लिकेशन", "ऐप्लिकेशन", "ट्रैक", "sthiti", "kya hua", "emaindi", "application"]);
+extendOption(INTENT_OPTIONS, "life", ["జీవన్ ప్రమాణ్", "ఫేస్ స్కాన్", "जीवन प्रमाण", "फेस स्कैन", "jeevan pramaan", "zinda"]);
+extendOption(INTENT_OPTIONS, "schemes", ["స్కీమ్స్", "బెనిఫిట్", "ఎలిజిబుల్", "चेक", "बेनिफिट", "एलिजिबल", "pathakalu", "pathakam", "yojanaen", "yojana"]);
+
+// states (English names written in Telugu / Devanagari script)
+STATE_PLACES.TS.push("తెలంగాణా", "హైద్రాబాద్", "तेलंगाणा", "हैद्राबाद", "हैदराबाद", "telangaana");
+STATE_PLACES.AP.push("ఆంధ్రా", "ఏపీ", "एपी", "आंध्रा", "andhra pradesh", "aandhra");
+STATE_PLACES.BR.push("बिहार", "biharr");
+STATE_PLACES.KA.push("కర్ణాటకా", "బెంగుళూరు", "కర్నాటక", "कर्नाटका", "बंगलौर", "karnatak");
+for (const w of ["తెలంగాణా", "ఆంధ్రా", "ఏపీ", "एपी", "आंध्रा", "कर्नाटका", "కర్ణాటకా", "కర్నాటక", "तेलंगाणा", "telangaana", "aandhra", "karnatak"]) STATE_NAME_WORDS.add(w);
+
+// commands
+extend(REPEAT_WORDS, ["అగైన్", "అగెయిన్", "वन्स मोर", "अगेन", "malli cheppu", "fir se", "phirse"]);
+extend(MENU_WORDS, ["మెను", "హోమ్", "బ్యాక్", "मेन्यू", "मेनु", "होम", "बैक", "venakki", "wapas"]);
+extend(NEXT_WORDS, ["తర్వాతది", "నెక్ట్స్", "కంటిన్యూ", "कंटिन्यू", "agla", "aage", "tarvata", "taruvata"]);
+extend(APPLY_WORDS, ["అప్లయ్", "రిజిస్టర్", "अप्लाय", "रजिस्टर", "apply cheyali", "apply karna", "aavedan", "darakhastu"]);
+extend(HUMAN_WORDS, ["హ్యూమన్", "ఆఫీసర్", "ఎవరైనా", "ह्यूमन", "ऑफिसर", "manishi", "insaan", "adhikari"]);
+extend(QUESTION_WORDS, ["ఎలాగ", "ఏంటి", "वॉट", "हाउ", "ela", "enti", "kaise", "kyun", "kya"]);
+
+// Number tables must use the same normalised spelling as recognised text (e.g. "डेढ़" -> "डेढ").
+for (const table of [UNITS, TENS, HINDI_WHOLE, HUNDRED, THOUSAND, LAKH]) {
+  for (const k of Object.keys(table)) {
+    const nk = normalize(k);
+    if (nk !== k) {
+      table[nk] = table[k];
+      delete table[k];
+    }
+  }
 }

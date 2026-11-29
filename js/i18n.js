@@ -404,6 +404,24 @@ export const STRINGS = {
   sgObjection: { en: "7-day window for anyone to object", te: "అభ్యంతరాలకు 7 రోజుల సమయం", hi: "आपत्ति के लिए 7 दिन का समय" },
   sgStopped: { en: "Pension stopped correctly", te: "పింఛను సరిగ్గా ఆపబడుతుంది", hi: "पेंशन सही तरीके से बंद" },
 
+  // ------------------------------------------------------------ offline
+  offlineMode: {
+    en: "No internet. Voice listening needs internet, so please tap or type your answers. Everything else works.",
+    te: "ఇంటర్నెట్ లేదు. వినడానికి ఇంటర్నెట్ కావాలి, కాబట్టి మీ సమాధానాలు నొక్కండి లేదా టైప్ చేయండి. మిగతావన్నీ పనిచేస్తాయి.",
+    hi: "इंटरनेट नहीं है। सुनने के लिए इंटरनेट चाहिए, इसलिए अपने जवाब दबाएं या टाइप करें। बाकी सब काम करता है।",
+  },
+  backOnline: {
+    en: "Internet is back. You can speak again.",
+    te: "ఇంటర్నెట్ వచ్చింది. మళ్ళీ మాట్లాడవచ్చు.",
+    hi: "इंटरनेट वापस आ गया। आप फिर से बोल सकते हैं।",
+  },
+  offlineShort: { en: "Offline: tap your answer", te: "ఆఫ్‌లైన్: సమాధానం నొక్కండి", hi: "ऑफ़लाइन: जवाब दबाएं" },
+  offlineVoiceTip: {
+    en: "Tip: to hear the app without internet, download the Telugu or Hindi voice in phone Settings, Text-to-speech.",
+    te: "చిట్కా: ఇంటర్నెట్ లేకుండా వినడానికి, ఫోన్ సెట్టింగ్స్, టెక్స్ట్-టు-స్పీచ్‌లో తెలుగు వాయిస్ డౌన్‌లోడ్ చేయండి.",
+    hi: "सुझाव: बिना इंटरनेट सुनने के लिए, फ़ोन सेटिंग्स, टेक्स्ट-टू-स्पीच में हिंदी आवाज़ डाउनलोड करें।",
+  },
+
   backToMenu: { en: "Say menu to go back, or repeat to hear it again.", te: "వెనక్కి వెళ్లడానికి మెనూ, మళ్ళీ వినడానికి మళ్ళీ అని చెప్పండి.", hi: "वापस जाने के लिए मेनू, दोबारा सुनने के लिए दोबारा बोलिए।" },
 };
 

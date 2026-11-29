@@ -34,11 +34,12 @@ Elderly, widowed, disabled and low-income people in villages and small towns mis
 | 🙂 | **Life certificate** | Jeevan Pramaan face-scan steps, or a postman doorstep request if there is no smartphone. |
 | 🕯️ | **Report a death** | Condolences first. It explains why the pension must stop, lists the documents, records a reference number, and points a spouse to widow/family pension. |
 | 🛡️ | **Fraud safeguards** | OTP before reading status, verified death reports with a 7-day objection window, a per-phone report limit, and an anti-scam warning. See [Security](#security-and-fraud-prevention). |
+| 📶 | **Works offline** | Installable app ("Add to Home screen"). After one visit it opens and works with no internet: matching, checklists, safeguards and all text. Speech recognition needs internet, so offline it switches to big tap buttons and typing automatically, and voice resumes when the connection returns. |
 | ☎️ | **Talk to a human** | Always on screen. Shows the nearest centre and the 14555 health helpline. |
 
 ### Built for how Bharat actually speaks
 
-- **Mixed language is normal.** "అవునండి", "haan ji", "ok correct", "నేను రైతుని", "मैं पटना में रहता हूँ" are all understood by meaning.
+- **Mixed language is normal (code-mixing).** One sentence can mix Telugu, Hindi and English: "నాకు white card ఉంది", "mera age seventy two hai", "naaku land ledu", "నా అప్లికేషన్ స్టేటస్ ఏంటి". It also understands English words that a Telugu or Hindi recogniser writes in Telugu or Devanagari script ("వైట్ కార్డ్", "सिक्सटी थाउजेंड", "వన్ టూ త్రీ"), romanised Tenglish and Hinglish, and spelling variants. If a Telugu or Hindi answer isn't understood, the next try automatically listens in Indian English. 50 real mixed sentences are covered by tests.
 - **Numbers by voice** in every form: digits, Telugu/Devanagari digits, and words. *డెబ్బై రెండు* → 72, *ఒకటిన్నర లక్ష* → ₹1,50,000, *डेढ़ लाख*, *ढाई एकड़*, *sixty thousand*, *double five*.
 - **Misheard answers are caught.** Aadhaar, age, income and acres are always read back. If you say no, only that one item is asked again. Low-confidence answers are confirmed too, and the top 3 recognition alternatives are tried before giving up.
 - **Graceful failure.** "Sorry, I could not hear that clearly." After two failures, large tap buttons appear. After 8 seconds of silence it prompts once gently, then waits for "Tap the mic to continue".
@@ -61,7 +62,7 @@ It's a static site with no build step, no backend and no API keys.
 
 ```bash
 npm start          # http://localhost:8080   (or: python3 -m http.server 8080)
-npm test           # 15 unit tests: speech parsing + eligibility rules
+npm test           # 67 unit tests: speech parsing, 50 code-mixed sentences, eligibility rules
 ```
 
 Use **Google Chrome** (desktop or Android) and allow the microphone. Chrome on Android has the best Telugu voice. Add `?mute` to the URL to turn off speech output, for example for silent testing.
@@ -82,6 +83,8 @@ js/eligibility.js   generic rule engine over schemes.json (no scheme logic in co
 js/i18n.js          every spoken line in te / hi / en: short sentences, each ending in one clear next step
 js/mock.js          demo Aadhaar profiles, demo OTP, sample centres by district
 js/app.js           the conversation: speak → listen → understand → read back → confirm → retry
+sw.js               service worker: saves the app and fonts on the phone so it works offline
+manifest.webmanifest  installable app (name, icons, standalone)
 tests/              node:test unit tests
 ```
 
@@ -113,6 +116,7 @@ In this prototype, OTPs are shown on screen (demo OTP `123456`), and the certifi
 
 ## Roadmap
 
+0. **Offline speech recognition:** an on-device model (for example via the government's Bhashini or a small Vosk/Whisper model) so listening works without internet too.
 1. **Phone-call (IVR) version** on a toll-free number for feature phones, reusing the same conversation engine.
 2. Rules sourced from official portals and refreshed monthly; more states and languages (Tamil, Kannada, Marathi…).
 3. Real integrations: UIDAI consent-based auth, Jeevan Pramaan, state pension and death-registration systems, CSC/Mee Seva hand-off.
