@@ -452,3 +452,92 @@ body[data-state="listening"] .mic-status { color: var(--danger); }
 .offline-note { margin-top: 6px; }
 .offline-pill { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--saffron-soft); color: var(--saffron); vertical-align: middle; }
 .scheme .note { font-size: 15px; color: var(--ink-2); background: var(--brand-soft); border-radius: 10px; padding: 6px 10px; }
+
+/* ============================================================ glass theme
+   Frosted, translucent surfaces over a soft tricolour-inspired backdrop.
+   Surfaces stay mostly opaque so text keeps high contrast; browsers without
+   backdrop-filter (and people who prefer reduced transparency) get solid surfaces. */
+:root {
+  --glass: rgb(255 255 255 / 0.66);
+  --glass-strong: rgb(255 255 255 / 0.82);
+  --glass-border: rgb(255 255 255 / 0.75);
+  --glass-edge: rgb(20 26 51 / 0.08);
+  --glass-shadow: 0 1px 1px rgb(20 26 51 / 0.04), 0 10px 34px rgb(29 43 122 / 0.10);
+  --glass-blur: blur(16px) saturate(160%);
+  --blob-1: rgb(242 132 28 / 0.28);
+  --blob-2: rgb(70 92 220 / 0.24);
+  --blob-3: rgb(19 138 85 / 0.20);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass: rgb(30 37 66 / 0.55);
+    --glass-strong: rgb(30 37 66 / 0.78);
+    --glass-border: rgb(255 255 255 / 0.10);
+    --glass-edge: rgb(0 0 0 / 0.25);
+    --glass-shadow: 0 1px 1px rgb(0 0 0 / 0.2), 0 12px 36px rgb(0 0 0 / 0.40);
+    --blob-1: rgb(255 157 71 / 0.20);
+    --blob-2: rgb(110 130 255 / 0.24);
+    --blob-3: rgb(71 212 148 / 0.14);
+  }
+}
+
+/* Soft colour backdrop behind everything (a fixed layer, so it also works on mobile). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 38vmax at 12% 8%, var(--blob-1), transparent 70%),
+    radial-gradient(42vmax 42vmax at 92% 22%, var(--blob-2), transparent 70%),
+    radial-gradient(40vmax 40vmax at 30% 98%, var(--blob-3), transparent 70%),
+    var(--bg);
+}
+body { background: transparent; }
+
+/* Frosted surfaces */
+.card, .stat, .steps li, .features article, .lang-tile, .menu-tile, .heard,
+.history li, .checklist li, .steps-list li, .answer-chip, .help-dialog, .pd-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgb(255 255 255 / 0.35);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.checklist li, .steps-list li, .answer-chip { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3); }
+.history li.user, .heard { background: color-mix(in srgb, var(--brand-soft) 70%, transparent); }
+.topbar, .dock {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.topbar { border-bottom: 1px solid var(--glass-border); }
+.dock { border-top: 1px solid var(--glass-border); box-shadow: 0 -10px 30px var(--glass-edge); }
+.ghost-btn, .option {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.option:hover { background: var(--brand); }
+.lang-tile:hover, .menu-tile:hover { background: var(--glass-strong); }
+.scheme.current { background: var(--glass-strong); }
+
+/* Glass highlight on the coloured hero elements */
+.ref-card { box-shadow: 0 16px 40px rgb(29 43 122 / 0.30), inset 0 1px 0 rgb(255 255 255 / 0.25); }
+.otp-card { background: color-mix(in srgb, var(--saffron-soft) 75%, transparent); }
+.phone { background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.orb { box-shadow: 0 12px 34px rgb(29 43 122 / 0.35), inset 0 2px 6px rgb(255 255 255 / 0.25); }
+.mic { box-shadow: 0 12px 30px rgb(242 132 28 / 0.40), inset 0 2px 6px rgb(255 255 255 / 0.35); }
+
+/* Solid fallback: no backdrop-filter support, or the person prefers less transparency. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass: var(--surface); --glass-strong: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass: var(--surface); --glass-strong: var(--surface); }
+  .card, .stat, .steps li, .features article, .lang-tile, .menu-tile, .topbar, .dock, .option, .ghost-btn {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
